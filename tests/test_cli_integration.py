@@ -64,6 +64,31 @@ class TestCliExposesBothFeatures:
         assert "chunkpdf" in result.stdout
 
 
+class TestPrimeCommand:
+    """The agent primer describes the command surface and key conventions."""
+
+    def test_prime_prints_compact_usage_guide(self):
+        result = _run_chunkpdf("prime")
+
+        assert result.returncode == 0, result.stderr
+        assert result.stderr == ""
+        for expected in (
+            "chunkpdf — render PDF pages",
+            "chunkpdf INPUT.pdf [OPTIONS]",
+            "--max-size applies only to PNG output",
+            "--page-turn and the timing/transition options matter only with --gif",
+            "Default PNG output is <pdf_stem>_pages/",
+            "Default GIF output is <pdf_stem>.gif",
+        ):
+            assert expected in result.stdout
+
+    def test_prime_rejects_unexpected_arguments(self):
+        result = _run_chunkpdf("prime", "unexpected")
+
+        assert result.returncode == 2
+        assert "unrecognized arguments: unexpected" in result.stderr
+
+
 class TestCliEndToEnd:
     """Both features must produce correct output when invoked via the CLI."""
 

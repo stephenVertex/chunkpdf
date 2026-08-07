@@ -28,6 +28,37 @@ _SIZE_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([KMG]?)B?\s*$", re.IGNORECASE)
 _SIZE_UNITS = {"": 1, "K": 1024, "M": 1024**2, "G": 1024**3}
 _MIN_PX = 64
 
+_PRIME_GUIDE = """\
+chunkpdf — render PDF pages as compact images for agents or sharing.
+
+COMMANDS
+  chunkpdf prime
+      Print this guide.
+  chunkpdf INPUT.pdf [OPTIONS]
+      Write one PNG per page (default), or one animated GIF with --gif.
+
+COMMON OPTIONS
+  -o, --output-dir PATH   PNG output directory; with --gif, output file path.
+  -d, --dpi N             Render DPI (default: 72).
+  -w, --max-width N       Width cap (default: 1024); 0 disables it.
+  -s, --max-size SIZE     Per-PNG limit such as 500KB or 1.5MB; 0 disables it.
+  --gif                    Create an animated GIF instead of PNG files.
+  --seconds-per-page N     GIF page duration (default: 2.0).
+  --page-turn              Add GIF slide transitions.
+  --turn-fps N             Transition FPS (default: 15).
+  --turn-duration N        Transition seconds (default: 0.5).
+
+CONVENTIONS / GOTCHAS
+  • Default PNG output is <pdf_stem>_pages/ beside the input PDF.
+  • Default GIF output is <pdf_stem>.gif beside the input PDF.
+  • --max-size applies only to PNG output and may reduce image dimensions.
+  • --page-turn and the timing/transition options matter only with --gif.
+  • Existing output files may be overwritten; PNG output directories are created.
+  • Progress/results go to stdout; errors and size-limit warnings go to stderr.
+
+Run `chunkpdf --help` for the complete argparse reference.
+"""
+
 
 def parse_size(text: str) -> int:
     """Parse a human-readable byte size (e.g. ``500KB``, ``1.5MB``, ``500000``).
@@ -260,6 +291,15 @@ def convert_pdf_to_pngs(
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "prime":
+        prime_parser = argparse.ArgumentParser(
+            prog="chunkpdf prime",
+            description="Print the compact agent-facing usage guide.",
+        )
+        prime_parser.parse_args(sys.argv[2:])
+        print(_PRIME_GUIDE, end="")
+        return 0
+
     parser = argparse.ArgumentParser(
         description="Convert a PDF to one low-quality PNG per page (for LLM layout review), "
         "or to an animated GIF carousel."
